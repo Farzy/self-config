@@ -5,7 +5,7 @@ fastmail_mcp_home: /home/fastmail-mcp
 fastmail_mcp_app_dir: /opt/fastmail-mcp
 fastmail_mcp_port: 18790
 fastmail_mcp_version: "v1.13.4"
-fastmail_mcp_supergateway_version: "4.2.2"
+fastmail_mcp_supergateway_version: "4.4.0"
 
 # supergateway crash-loops on a second concurrent SSE connection
 # ("Already connected to a transport"; https://github.com/supercorp-ai/supergateway/issues/112).
