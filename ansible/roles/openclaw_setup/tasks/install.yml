@@ -233,7 +233,9 @@
 # so it is removed on every converge, which is what `npm cache clean --force`
 # does too. Runs after both upgrades above, so it never pulls the cache from
 # under the role's own update. A self-update started from chat at the same
-# moment would just re-download what it misses. Root's cache comes back on
+# moment is not guaranteed safe: if the cache vanishes between download and
+# extraction, its staged install can fail (ENOENT/EINTEGRITY) before the swap,
+# leaving the old release serving, and it needs a retry. Root's cache comes back on
 # every converge (the `state: latest` check above queries the registry), so this
 # task usually reports "changed".
 - name: Remove root's and the openclaw user's npm caches
