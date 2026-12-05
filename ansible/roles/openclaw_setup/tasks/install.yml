@@ -224,6 +224,26 @@
     global: true
   when: openclaw_setup_claude_cli_enabled
 
+# npm never prunes its cache, so every package it downloads stays there for
+# good: root's (/root/.npm) fills from the Claude Code CLI upgrade above, and the
+# openclaw user's from OpenClaw's own updater, which runs npm as claw (the role's
+# upgrade above and every chat/Control UI update). By 2026-12 the two had
+# reached several GB on claw and, with the other caches, starved OpenClaw's
+# updater (`preflight-insufficient-space`). The cache only speeds up reinstalls,
+# so it is removed on every converge, which is what `npm cache clean --force`
+# does too. Runs after both upgrades above, so it never pulls the cache from
+# under the role's own update. A self-update started from chat at the same
+# moment would just re-download what it misses. Root's cache comes back on
+# every converge (the `state: latest` check above queries the registry), so this
+# task usually reports "changed".
+- name: Remove root's and the openclaw user's npm caches
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /root/.npm/_cacache
+    - "{{ openclaw_setup_home }}/.npm/_cacache"
+
 # The gateway runs `claude` from its PATH, and the unit puts the openclaw user's
 # own npm prefix first (so `openclaw` resolves to the self-updatable install).
 # A Claude Code CLI installed there (`npm i -g` as claw, e.g. by the agent
