@@ -222,7 +222,21 @@
     name: "@anthropic-ai/claude-code"
     state: latest
     global: true
+  register: openclaw_setup_claude_cli_install
   when: openclaw_setup_claude_cli_enabled
+
+# Every upgrade above leaves the downloaded tarballs in root's npm cache
+# (/root/.npm/_cacache), which nothing ever prunes: on claw it had reached
+# 3.2 GB by 2026-12, and with the other caches it starved OpenClaw's own updater
+# (`preflight-insufficient-space`). The cache only speeds up reinstalls, so
+# clear it whenever the CLI was actually (re)installed.
+- name: Clear root's npm cache after a Claude Code CLI upgrade
+  ansible.builtin.command:
+    argv: [npm, cache, clean, --force]
+  changed_when: true
+  when:
+    - openclaw_setup_claude_cli_enabled
+    - openclaw_setup_claude_cli_install is changed
 
 # The gateway runs `claude` from its PATH, and the unit puts the openclaw user's
 # own npm prefix first (so `openclaw` resolves to the self-updatable install).
