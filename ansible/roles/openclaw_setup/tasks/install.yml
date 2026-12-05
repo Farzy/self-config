@@ -229,7 +229,11 @@
 # (/root/.npm/_cacache), which nothing ever prunes: on claw it had reached
 # 3.2 GB by 2026-12, and with the other caches it starved OpenClaw's own updater
 # (`preflight-insufficient-space`). The cache only speeds up reinstalls, so
-# clear it whenever the CLI was actually (re)installed.
+# clear it whenever the CLI was actually (re)installed. The trigger is
+# edge-only: if a converge stops between the two tasks, that release's tarball
+# stays until the next upgrade, which is acceptable. Not a handler on purpose,
+# so a later failure in the play cannot skip it; the explicit enable flag keeps
+# ansible-lint's no-handler rule (a bare `is changed` condition) satisfied.
 - name: Clear root's npm cache after a Claude Code CLI upgrade
   ansible.builtin.command:
     argv: [npm, cache, clean, --force]
