@@ -54,7 +54,7 @@ run.
   - `files/secrets-plan.json` — `openclaw secrets apply` plan (references only).
   - `defaults/main.yml` — all `openclaw_setup_*` variables (model, port, plugins toggles, memory search, signal/telegram allowlists, version pin).
   - `templates/openclaw.json.j2` — renders `~/.openclaw/openclaw.json` on the host. Plugin toggles live under `plugins.entries.<name>.enabled`; skill toggles under `skills.entries.<name>.enabled`.
-  - `templates/openclaw-gateway.service.j2` (systemd *user* unit, root-owned in `~claw/.config/systemd/user/`), `templates/openclaw-admin.j2`, `templates/nginx.conf.j2`, `templates/secrets.env.j2`.
+  - `templates/openclaw-gateway.service.j2` (systemd *user* unit, root-owned in `~claw/.config/systemd/user/`), `templates/openclaw-gateway-hardening.conf.j2` (its drop-in `openclaw-gateway.service.d/10-hardening.conf`: secrets file and all sandboxing; custom directives go there, never in the unit file, or the updater refuses with `SERVICE_DEFINITION_UNKNOWN`), `templates/openclaw-admin.j2`, `templates/nginx.conf.j2`, `templates/secrets.env.j2`.
   - `openclaw_setup_version` is a **minimum**: the role bootstraps/upgrades up to it but fails if the host self-updated past it (bump it — see `docs/openclaw.md` §4.4).
   - `handlers/main.yml` — service restart handlers triggered by template changes.
 - `ansible/roles/fastmail_mcp_setup/`

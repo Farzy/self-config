@@ -27,7 +27,7 @@
     that:
       - openclaw_setup_version is version('2026.9.7', '>=')
     fail_msg: >-
-      openclaw-gateway.service.j2 sets PrivateUsers=true, which OpenClaw < 2026.9.7
+      openclaw-gateway-hardening.conf.j2 (the gateway unit's drop-in) sets PrivateUsers=true, which OpenClaw < 2026.9.7
       (@openclaw/fs-safe < 0.21.0) rejects ("temp workspace directory has an untrusted
       owner"). Pin openclaw_setup_version >= 2026.9.7. See docs/openclaw.md §4.1.
 
