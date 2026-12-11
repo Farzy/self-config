@@ -1,0 +1,131 @@
+# {{ ansible_managed }}
+#
+# Drop-in for openclaw-gateway.service: everything in the gateway unit that
+# OpenClaw's own `openclaw gateway install` would not generate (the secrets
+# file and the sandboxing below). Deployed root-owned next to the unit, which
+# stays as close to the installer's output as possible.
+#
+# Why a drop-in: since 2026.12.4 the updater's service-definition check refuses
+# the whole update (`SERVICE_DEFINITION_UNKNOWN: ... Custom systemd
+# Service.X; not changed`, host claw, 2026-12-08, 2026.12.3 -> 2026.12.5) when
+# the *managed unit file* carries a directive the installer does not regenerate.
+# Directives that come from a drop-in are exempt from that check, as long as the
+# drop-in and its directory are not group/world-writable. See docs/openclaw.md
+# §4.4 ("Known issue - SERVICE_DEFINITION_UNKNOWN").
+
+[Service]
+# Secrets and runtime settings. Root-owned, readable by the {{ openclaw_setup_group }}
+# group only: a user manager runs as {{ openclaw_setup_user }} and reads this
+# file itself (unlike a system unit, where PID 1 read it as root). See
+# docs/openclaw.md §4.1.
+EnvironmentFile=/etc/openclaw/secrets.env
+
+# --- SECURITY HARDENING & SANDBOXING ---
+#
+# This contains the gateway process; it is not a boundary against a compromised
+# agent, which can start unsandboxed processes through its own user manager
+# (`systemd-run --user`, the same way the updater escapes this unit's lifecycle).
+#
+# In a user unit, every namespace-based setting below (ProtectSystem,
+# TemporaryFileSystem, BindPaths, ProtectKernelTunables, ...) is SILENTLY
+# IGNORED unless PrivateUsers=true is also set: an unprivileged user manager
+# cannot create mount namespaces otherwise.
+# Verified on claw (systemd 252): without it the root file system stays
+# writable and the journal logs "namespace setup is prohibited ... ignoring".
+# Do not remove PrivateUsers without re-checking /proc/<pid>/mountinfo.
+#
+# Requires OpenClaw >= 2026.9.7 (@openclaw/fs-safe >= 0.21.0). 2026.9.6
+# rejected every temp workspace inside the user namespace, where root is
+# unmapped and shows as nobody ("temp workspace directory has an untrusted
+# owner"); fs-safe 0.21 trusts the host hierarchy there, still enforcing ancestor
+# modes (a bare repro prints an FS_SAFE_UNMAPPED_TEMP_ANCESTOR warning).
+# See docs/openclaw.md §4.1.
+
+# Run in a user namespace mapping only {{ openclaw_setup_user }}; required for the
+# settings below to take effect. Other users' files appear as nobody:nogroup, but
+# access checks are unchanged (journal reads through systemd-journal still work).
+PrivateUsers=true
+
+# Mount the whole file system read-only, including /usr and /etc
+ProtectSystem=strict
+
+# Allow writes to OpenClaw's home directory only: state, config, workspace, the
+# npm prefix the updater swaps, the Node compile cache and TMPDIR all live there
+ReadWritePaths={{ openclaw_setup_home }}
+
+# Keep ProtectHome off so the service can manage its own files under {{ openclaw_setup_home }}
+ProtectHome=false
+
+# Private, isolated /tmp and /var/tmp to prevent multi-tenant token leakage.
+# Covers tools that hard-code /tmp, except /tmp/openclaw, which is bound back to
+# the host's copy below; OpenClaw's own TMPDIR stays under $HOME (see above).
+#
+# A tmpfs that exists only in this unit's mount namespace, deliberately NOT
+# PrivateTmp=true. A chat-triggered update helper (`systemd-run --user --scope`)
+# inherits this namespace, then stops the gateway. PrivateTmp's /tmp is backed
+# by a host directory (/tmp/systemd-private-*) that systemd deletes on stop;
+# deleting it also detaches the /tmp/openclaw bind mount below inside the
+# namespace, so the helper failed mid-update with "lstat '/tmp/openclaw' ENOENT"
+# -> "Update executor ownership is no longer current" and left the gateway
+# stopped (claw, 2026-10-14). A tmpfs has no host-side directory to delete: it
+# lives until the last process in the namespace exits. See docs/openclaw.md §4.4.
+# RAM-backed, but bounded: systemd mounts each with size=10% of RAM by default
+# (about 795 MiB apiece on the 8 GiB instance, checked in /proc/<pid>/mountinfo).
+TemporaryFileSystem=/tmp /var/tmp
+
+# Share the host's /tmp/openclaw with everything else that runs as {{ openclaw_setup_user }}.
+# OpenClaw hard-codes it as the home of managed-update-handoffs.sqlite, the
+# authority database that every package activation receipt records by inode.
+# With a private /tmp alone the gateway sees its own empty /tmp/openclaw, so a
+# chat-triggered `update.run` after a CLI/Ansible-driven update (or the
+# reverse) fails package-swap with "The previous package receipt is not safely
+# replaceable." The directory is reserved 0700 {{ openclaw_setup_user }} by
+# /etc/tmpfiles.d/openclaw.conf, so this exposes nothing to other accounts.
+# Deliberately no "-" prefix: if the directory is missing the unit must fail
+# loudly rather than silently bring the receipt mismatch back; the role
+# re-creates it on every run (tasks/user.yml). Side effect: the gateway's logs
+# and skill staging there now outlive the service, until the next reboot.
+# See docs/openclaw.md §4.4.
+BindPaths=/tmp/openclaw
+
+# Protect kernel variables (/proc/sys, /sys, /proc/sysrq-trigger) from modification
+ProtectKernelTunables=true
+
+# Mount control group hierarchies (/sys/fs/cgroup) as read-only
+ProtectControlGroups=true
+
+# Prevent modification of system hostname or domain name by isolating UTS namespace
+ProtectHostname=true
+
+# What follows is seccomp- or no_new_privs-based, which a user manager applies
+# with or without namespaces.
+
+# Set MemoryDenyWriteExecute to false because Node.js V8 engine requires W^X JIT compilation memory allocation
+MemoryDenyWriteExecute=false
+
+# Prevent child processes from gaining elevated privileges via setuid binaries (user claw is unprivileged and must never possess sudo access)
+NoNewPrivileges=true
+
+# Deliberately OFF. systemd enforces RestrictSUIDSGID with a seccomp filter that
+# inspects the mode argument of open/openat/chmod; openat2() carries its mode
+# inside a struct seccomp cannot read, so the filter blocks openat2() outright
+# with ENOSYS. Since 2026.9.5 OpenClaw's fs-safe layer defaults to native mode,
+# which confines file access with openat2(RESOLVE_BENEATH) and fails closed on
+# ENOSYS rather than falling back: the gateway could not even take its state
+# lock and crash-looped (claw, 2026-09-19). Keeping native containment for the
+# agent's file tools outweighs this option, which for an unprivileged uid under
+# NoNewPrivileges=true only prevented creating setuid-to-claw files.
+RestrictSUIDSGID=false
+
+# Prevent switching execution domain or architecture personality
+LockPersonality=true
+
+# Prevent the service from acquiring realtime scheduling priorities to avoid CPU starvation attacks
+RestrictRealtime=true
+
+# Not set, because a user manager cannot apply them (the unit fails with
+# status=218/CAPABILITIES): CapabilityBoundingSet=, AmbientCapabilities=,
+# ProtectKernelModules=, ProtectClock=, ProtectKernelLogs=. All of them work by
+# dropping capabilities, which an unprivileged {{ openclaw_setup_user }} process
+# does not hold in the first place, and NoNewPrivileges=true above already stops
+# it from gaining any through setuid or file-capability binaries.
