@@ -46,6 +46,31 @@
   register: openclaw_setup_user_unit_result
   notify: Restart openclaw
 
+# The secrets EnvironmentFile and all sandboxing, kept out of the unit file
+# itself: OpenClaw's updater (2026.12.4+) refuses to update when the managed
+# unit carries directives its installer would not generate
+# (SERVICE_DEFINITION_UNKNOWN), but exempts directives from a drop-in. Both the
+# directory and the file must stay root-owned and not group/world-writable: a
+# writable drop-in directory is itself refused (`unsafe-permissions`). Root
+# ownership also keeps them "sealed", i.e. never rewritten by OpenClaw.
+- name: Create the gateway unit drop-in directory
+  ansible.builtin.file:
+    path: "{{ openclaw_setup_home }}/.config/systemd/user/{{ openclaw_setup_systemd_unit }}.d"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Deploy the gateway unit drop-in (secrets file and sandboxing)
+  ansible.builtin.template:
+    src: openclaw-gateway-hardening.conf.j2
+    dest: "{{ openclaw_setup_home }}/.config/systemd/user/{{ openclaw_setup_systemd_unit }}.d/10-hardening.conf"
+    owner: root
+    group: root
+    mode: '0644'
+  register: openclaw_setup_user_dropin_result
+  notify: Restart openclaw
+
 # A --check run against a host that still runs the legacy system unit does not
 # write the unit above, and systemctl then fails with "Could not find the
 # requested service" instead of reporting a pending change. The user-scope tasks
@@ -96,7 +121,7 @@
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ openclaw_setup_uid }}"
   when:
-    - openclaw_setup_user_unit_result is changed
+    - openclaw_setup_user_unit_result is changed or openclaw_setup_user_dropin_result is changed
     - openclaw_setup_user_unit_stat.stat.exists
 # --- End of one-shot migration ----------------------------------------------
 
