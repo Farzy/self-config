@@ -24,7 +24,7 @@ list in `var.guardduty_regions` differs from the regions enabled on the account
 | Resource | Count | Notes |
 |---|---|---|
 | `aws_guardduty_detector` | 1 per region | `enable = true`, findings exported every 15 minutes. |
-| `aws_guardduty_detector_feature` | 8 per region | Protection plans, identical in every region (`var.guardduty_features`). |
+| `aws_guardduty_detector_feature` | 7 per region | Protection plans, identical in every region (`var.guardduty_features`). |
 
 Protection plans:
 
@@ -34,7 +34,8 @@ Protection plans:
 | `S3_DATA_EVENTS` | enabled | Detects anomalous access to the archive bucket. Its only real cost (see below). |
 | `EKS_AUDIT_LOGS`, `EBS_MALWARE_PROTECTION`, `LAMBDA_NETWORK_LOGS`, `RDS_LOGIN_EVENTS` (+ `RDS_DATA_RISK`) | enabled | Billed per use: free while the account runs no EKS, EC2, Lambda or RDS. They cover an attacker who starts such resources. |
 | `RUNTIME_MONITORING` | disabled | Needs an agent on EC2/ECS/EKS; nothing runs there. |
-| `AI_PROTECTION`, `AI_ANALYST` | disabled | No AI workload; billed per analysed request. |
+| `AI_PROTECTION` | disabled | No AI workload; billed per analysed request. |
+| `AI_ANALYST` | not managed (disabled) | Listed by `GetDetector` everywhere, but `UpdateDetector` rejects it in regions where it is not offered (7 of 17 in December 2026). It defaults to disabled. |
 
 Findings reach e-mail through the EventBridge rule `security-alert-guardduty-findings`
 (severity ≥ 4), forwarded from every region to `us-east-1` and published to an
@@ -96,31 +97,25 @@ terraform apply
 The state lives in the GCS bucket `farzad-infrastructure`, prefix
 `terraform/aws-security`, next to the main state but locked independently.
 
-### First apply: adoption of the existing detectors
+### Adoption of the existing detectors (done 2026-12-18)
 
-The detectors were created by hand on 2026-11-01. `imports.tf` adopts them:
-it looks up the detector ID in each region (`data "aws_guardduty_detector"`)
-so no account-specific ID is committed to this public repository. The expected
-first plan is:
+The detectors were created by hand on 2026-11-01 and adopted by the first
+apply on 2026-12-18, through `import` blocks that looked up each detector ID
+with a per-region data source, so no account-specific ID was committed to this
+public repository. `aws_guardduty_detector_feature` cannot be imported:
+"creating" one re-sends the status already in place.
 
-```text
-Plan: 17 to import, 136 to add, 17 to change, 0 to destroy.
+That first apply imported the 17 detectors and created the feature resources,
+except `AI_ANALYST` in 7 regions (see above). The import blocks were then
+removed: their data source fails in a region without a detector, which would
+have prevented Terraform from recreating a deleted detector or adding a region.
+
+A region added to `var.guardduty_regions` now gets a new detector. If GuardDuty
+was already enabled there by hand, import that detector first:
+
+```bash
+terraform import 'aws_guardduty_detector.this["<region>"]' '<detector-id>@<region>'
 ```
-
-- **17 to import**: the detectors.
-- **136 to add**: `aws_guardduty_detector_feature` (17 × 8) cannot be
-  imported. "Creating" one re-sends the status already in place, so nothing
-  changes in GuardDuty.
-- **17 to change**: only the provider's `default_tags` added to each detector.
-
-Any other difference (a feature switching status, a detector being replaced)
-means the account drifted from what is documented here: stop and investigate.
-
-**Once the first apply succeeds, delete `imports.tf`** in a follow-up commit.
-Its `data "aws_guardduty_detector"` runs on every plan and fails in a region
-without a detector. As long as it exists, Terraform can neither add a region
-nor recreate a detector deleted outside Terraform (for example by an attacker
-with a stolen credential): the plan errors instead of showing `+ create`.
 
 ### Changing the configuration
 
