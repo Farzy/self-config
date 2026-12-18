@@ -58,6 +58,9 @@ variable "guardduty_features" {
     logs) are always on and cannot be managed as features. Features absent
     from this map are left as AWS sets them (EKS_RUNTIME_MONITORING is
     superseded by RUNTIME_MONITORING and deliberately left out).
+
+    Removing a key does not change the feature in AWS (the resource's delete
+    is a no-op): set its status to DISABLED instead.
   EOT
   default = {
     S3_DATA_EVENTS         = { status = "ENABLED" }

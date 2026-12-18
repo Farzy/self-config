@@ -68,7 +68,7 @@ campaign keeps it in the cents.
 
 Decision: keep GuardDuty in every region with the plans above. Revisit only if
 the monthly GuardDuty line exceeds about $1, starting with `S3_DATA_EVENTS`
-(disable that feature, not a region).
+(set that feature to `DISABLED`, do not drop a region).
 
 To check the cost again:
 
@@ -116,10 +116,22 @@ Plan: 17 to import, 136 to add, 17 to change, 0 to destroy.
 Any other difference (a feature switching status, a detector being replaced)
 means the account drifted from what is documented here: stop and investigate.
 
-After the first apply, the import blocks are no-ops. Remove `imports.tf`
-before adding a region that has no detector yet: its `data
-"aws_guardduty_detector"` fails in a region without one, so the plan would
-error instead of creating the new detector.
+**Once the first apply succeeds, delete `imports.tf`** in a follow-up commit.
+Its `data "aws_guardduty_detector"` runs on every plan and fails in a region
+without a detector. As long as it exists, Terraform can neither add a region
+nor recreate a detector deleted outside Terraform (for example by an attacker
+with a stolen credential): the plan errors instead of showing `+ create`.
+
+### Changing the configuration
+
+- **Disable a protection plan**: set its `status` to `DISABLED` in
+  `var.guardduty_features`. Removing the key does nothing in AWS (the
+  resource's delete is a no-op), the feature keeps its last status.
+- **Detectors cannot be destroyed by Terraform** (`prevent_destroy`): deleting
+  one erases its findings history and opens a blind spot. To retire a region
+  on purpose, `terraform state rm 'aws_guardduty_detector.this["<region>"]'`
+  (and its features), remove it from `var.guardduty_regions`, then disable
+  GuardDuty there by hand.
 
 ## Not managed yet
 

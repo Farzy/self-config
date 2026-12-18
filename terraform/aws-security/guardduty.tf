@@ -7,6 +7,11 @@ locals {
       feature = pair[1]
     }
   }
+
+  # Regions enabled on the account but without a detector, and the reverse,
+  # for the guardduty_covers_all_regions check.
+  guardduty_regions_missing = sort(setsubtract(data.aws_regions.enabled.names, var.guardduty_regions))
+  guardduty_regions_extra   = sort(setsubtract(var.guardduty_regions, data.aws_regions.enabled.names))
 }
 
 # One detector per region. GuardDuty is a regional service: a detector only
@@ -20,6 +25,14 @@ resource "aws_guardduty_detector" "this" {
 
   # Protection plans are managed by aws_guardduty_detector_feature below. The
   # deprecated `datasources` block must stay unset: it would fight with them.
+
+  # Deleting a detector erases its findings history and opens the blind spot
+  # this module exists to close. A region removed from var.guardduty_regions,
+  # or `terraform destroy`, must fail instead. To retire a region on purpose,
+  # `terraform state rm` it, then disable GuardDuty there by hand.
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "aws_guardduty_detector_feature" "this" {
@@ -41,16 +54,16 @@ resource "aws_guardduty_detector_feature" "this" {
 
 # Warns (without failing) when a region is enabled on the account but missing
 # from var.guardduty_regions, or listed but no longer enabled.
-data "aws_regions" "enabled" {
-  filter {
-    name   = "opt-in-status"
-    values = ["opt-in-not-required", "opted-in"]
-  }
-}
+# Without `all_regions = true`, DescribeRegions only returns the regions
+# enabled on the account.
+data "aws_regions" "enabled" {}
 
 check "guardduty_covers_all_regions" {
   assert {
-    condition     = toset(data.aws_regions.enabled.names) == var.guardduty_regions
-    error_message = "var.guardduty_regions differs from the regions enabled on the account: ${join(", ", sort(setsubtract(data.aws_regions.enabled.names, var.guardduty_regions)))} not covered; ${join(", ", sort(setsubtract(var.guardduty_regions, data.aws_regions.enabled.names)))} no longer enabled."
+    condition = length(local.guardduty_regions_missing) + length(local.guardduty_regions_extra) == 0
+    error_message = "var.guardduty_regions differs from the regions enabled on the account: ${join("; ", compact([
+      length(local.guardduty_regions_missing) > 0 ? "not covered: ${join(", ", local.guardduty_regions_missing)}" : "",
+      length(local.guardduty_regions_extra) > 0 ? "no longer enabled: ${join(", ", local.guardduty_regions_extra)}" : "",
+    ]))}."
   }
 }
