@@ -41,6 +41,12 @@ Terraform / Ansible configuration for my servers
         terraform plan
         terraform apply
 
+* AWS security baseline (GuardDuty in every region) is a separate root module,
+  `terraform/aws-security`, with its own state. It needs temporary AWS
+  credentials (`aws login --profile pragmatic-admin`). See
+  [docs/aws-guardduty.md](docs/aws-guardduty.md), including the first-apply
+  adoption of the existing detectors.
+
 ## Ansible
 
 ### Initial configuration
