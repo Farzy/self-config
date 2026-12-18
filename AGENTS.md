@@ -19,6 +19,7 @@ The infrastructure is hosted on:
 
 *   **Google Cloud Platform (GCP)**
 *   **Scaleway**
+*   **AWS** (security baseline only: GuardDuty on the personal archive account)
 
 The project is structured to manage different environments, including web servers, Kubernetes clusters, and personal laptops.
 
@@ -43,12 +44,17 @@ The project is structured to manage different environments, including web server
     [ci-ansible.md](docs/ci-ansible.md) (CI/CD design),
     [fastmail-mcp.md](docs/fastmail-mcp.md), [minecraft.md](docs/minecraft.md),
     [openclaw.md](docs/openclaw.md) for those services,
+    [aws-guardduty.md](docs/aws-guardduty.md) (GuardDuty design, cost, adoption),
     [arm64-migration.md](docs/arm64-migration.md) (the Apple Silicon move).
 *   `.claude/skills/openclaw-ops/` — a Claude Code skill for editing,
     dry-run testing, and deploying the OpenClaw/fastmail-mcp Ansible config;
     prefer it over ad hoc `ansible-playbook` invocations for that host.
 *   `terraform/` — provisions the GCP/Scaleway infrastructure the servers
     above run on.
+*   `terraform/aws-security/` — a separate Terraform root module (own state
+    under the same GCS bucket, prefix `terraform/aws-security`) for GuardDuty
+    in every region of the personal AWS account. It needs `aws login
+    --profile pragmatic-admin`; see [docs/aws-guardduty.md](docs/aws-guardduty.md).
 
 ### Host targeting in `laptop_setup`
 
