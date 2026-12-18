@@ -7,9 +7,10 @@
 # docs/openclaw.md §4.4.
 #
 # Deployed root-owned inside the user's unit directory on purpose: OpenClaw
-# treats a unit it does not own as a "sealed" definition — it still restarts and
-# health-checks the service during updates, but its own code never rewrites this
-# file. That seal is advisory against OpenClaw, not a boundary against the
+# treats a unit it does not own as a "sealed" definition — up to 2026.12.3 it still
+# restarted and health-checked the service during updates but never rewrote this
+# file; 2026.12.4+ fails the update on a sealed definition instead
+# (SERVICE_DEFINITION_SEALED [foreign-owner], docs/openclaw.md §4.4). That seal is advisory against OpenClaw, not a boundary against the
 # {{ openclaw_setup_user }} user: a user manager is controlled by its user, who can
 # replace this file (the directory is theirs) or override it with drop-ins under
 # ~/.config/systemd/user.control. Ansible re-asserts it on every converge, and the
