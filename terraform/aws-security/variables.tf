@@ -57,7 +57,8 @@ variable "guardduty_features" {
     The foundational sources (CloudTrail management events, VPC flow logs, DNS
     logs) are always on and cannot be managed as features. Features absent
     from this map are left as AWS sets them (EKS_RUNTIME_MONITORING is
-    superseded by RUNTIME_MONITORING and deliberately left out).
+    superseded by RUNTIME_MONITORING and deliberately left out, as is
+    AI_ANALYST, see below).
 
     Removing a key does not change the feature in AWS (the resource's delete
     is a no-op): set its status to DISABLED instead.
@@ -82,6 +83,9 @@ variable "guardduty_features" {
     }
     # Billed per analysed request/finding; no AI workload on this account.
     AI_PROTECTION = { status = "DISABLED" }
-    AI_ANALYST    = { status = "DISABLED" }
+    # AI_ANALYST is deliberately absent: GetDetector reports it in every
+    # region, but UpdateDetector rejects it ("provided feature names are
+    # invalid") where it is not offered (7 of the 17 regions in December 2026),
+    # and it defaults to DISABLED.
   }
 }
