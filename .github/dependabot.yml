@@ -1,6 +1,8 @@
 version: 2
 updates:
-  - package-ecosystem: "pip"
+  # "uv", not "pip": the pip ecosystem bumps pyproject.toml but leaves
+  # uv.lock stale, which fails CI's `uv sync --locked`.
+  - package-ecosystem: "uv"
     directory: "/"
     schedule:
       interval: "weekly"
