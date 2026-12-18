@@ -111,9 +111,12 @@ removed: their data source fails in a region without a detector, which would
 have prevented Terraform from recreating a deleted detector or adding a region.
 
 A region added to `var.guardduty_regions` now gets a new detector. If GuardDuty
-was already enabled there by hand, import that detector first:
+was already enabled there by hand, add the region to the variable, then import
+the existing detector before `terraform apply` (the import address only exists
+once the region is in the variable):
 
 ```bash
+aws guardduty list-detectors --profile pragmatic-admin --region <region>
 terraform import 'aws_guardduty_detector.this["<region>"]' '<detector-id>@<region>'
 ```
 
