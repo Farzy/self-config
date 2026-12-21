@@ -238,11 +238,15 @@
     - is_macos
     - iterm2_mft_profiles.stat.exists | default(false)
 
+# A warning, not a failure: not every laptop has Dropbox. This once went unnoticed
+# for months (the Dropbox folder moved and the stale local copy kept loading), so
+# check `iterm2_dropbox_dynamic_profiles_path` in vars/laptop.yml if it appears.
 - name: Warn when the Dropbox-hosted iTerm2 MFT DynamicProfiles are missing
   ansible.builtin.debug:
     msg: >-
       {{ iterm2_dropbox_dynamic_profiles_path }}/Profiles-MFT.json not found;
-      iTerm2 will keep showing a Dynamic Profiles Error until Dropbox syncs it.
+      the iTerm2 MFT dynamic profiles stay stale (or iTerm2 shows a Dynamic
+      Profiles Error) until Dropbox syncs it or the path is corrected.
   tags:
     - configuration
     - iterm2
