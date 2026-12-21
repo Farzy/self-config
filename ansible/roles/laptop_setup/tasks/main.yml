@@ -247,6 +247,9 @@
       {{ iterm2_dropbox_dynamic_profiles_path }}/Profiles-MFT.json not found;
       the iTerm2 MFT dynamic profiles stay stale (or iTerm2 shows a Dynamic
       Profiles Error) until Dropbox syncs it or the path is corrected.
+  # A bare debug task reports a green `ok` that is lost in a long run; `changed`
+  # shows it in yellow and in the recap, without failing the play.
+  changed_when: true
   tags:
     - configuration
     - iterm2
