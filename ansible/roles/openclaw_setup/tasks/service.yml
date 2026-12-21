@@ -34,9 +34,10 @@
 # Root-owned inside a claw-owned directory on purpose: OpenClaw reads the unit
 # from this exact path, and treats one it does not own as a sealed definition.
 # Up to 2026.12.3 a sealed unit was still restarted and verified during updates
-# and never rewritten; 2026.12.4+ instead fails the update on a sealed definition
-# (SERVICE_DEFINITION_SEALED [foreign-owner]), so the pin is held at 2026.12.3 —
-# see docs/openclaw.md §4.4 and openclaw/openclaw#227552.
+# and never rewritten; 2026.12.4-2026.12.16 instead failed the update on a sealed
+# definition (SERVICE_DEFINITION_SEALED [foreign-owner]); 2026.12.17 restores the
+# old behaviour (openclaw/openclaw#227552, fixed by #227674) — see
+# docs/openclaw.md §4.4.
 # Advisory only against the openclaw user itself, who controls its own user
 # manager (see the template header); Ansible re-asserts it on every converge.
 - name: Deploy the OpenClaw gateway systemd user unit
@@ -56,8 +57,9 @@
 # directory and the file must stay root-owned and not group/world-writable: a
 # writable drop-in directory is itself refused (`unsafe-permissions`). Up to
 # 2026.12.3 root ownership kept them "sealed" (never rewritten by OpenClaw);
-# 2026.12.4+ instead fails the update on a sealed definition
-# (SERVICE_DEFINITION_SEALED [foreign-owner]) — see docs/openclaw.md §4.4.
+# 2026.12.4-2026.12.16 failed the update on a sealed definition
+# (SERVICE_DEFINITION_SEALED [foreign-owner]), fixed in 2026.12.17 — see
+# docs/openclaw.md §4.4.
 - name: Create the gateway unit drop-in directory
   ansible.builtin.file:
     path: "{{ openclaw_setup_home }}/.config/systemd/user/{{ openclaw_setup_systemd_unit }}.d"
