@@ -78,12 +78,18 @@ openclaw_setup_claude_cli_enabled: true
 # Gemini Pro-class model the account can use (checked against the Gemini
 # models API). gemini-4-argon is retired for new projects: Google serves it as
 # gemini-4-carbon at Carbon rates since 2026-12-15 (flagged by `openclaw doctor`),
-# so the fallback names carbon directly.
-# When openclaw_setup_scaleway_enabled is true, Scaleway
-# models stay registered and selectable on demand but are no longer automatic
-# fallbacks, so a Google failure leaves no automatic fallback.
+# so the fallback names carbon directly. When openclaw_setup_scaleway_enabled
+# is true, Scaleway models stay registered and selectable on demand but are no
+# longer automatic fallbacks, so a Google failure leaves no automatic fallback.
 openclaw_setup_model_fallbacks:
   - "google/gemini-4-carbon"
+# Models kept in agents.defaults.modelPolicy.allow without being a fallback.
+# gemini-4-argon stays because the plugin-declared "Memory Dreaming Promotion"
+# automation (03:00, id fade4e49-...) still names it as its model; dropping it
+# from the allow-list could make that run fail the policy check. Remove the
+# entry once that automation uses gemini-4-carbon (see docs/openclaw.md §6.5).
+openclaw_setup_extra_allowed_models:
+  - "google/gemini-4-argon"
 # Allow-listed and claude-cli-routed like the primary model, but not selected
 # by default: lets a session be switched to Opus 5.5 on demand (heavier,
 # costlier reasoning) without making it the standing primary or fallback.
