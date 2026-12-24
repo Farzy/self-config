@@ -180,10 +180,9 @@ openclaw_setup_config_readonly: false
 # 2026.12.4-2026.12.16 refuse to update while the unit and its drop-in are
 # root-owned (SERVICE_DEFINITION_SEALED [foreign-owner]); 2026.12.17 includes the
 # upstream fix (openclaw/openclaw#227674, "Updates leave sealed systemd user
-# service definitions unchanged"). The first hop onto a fixed release must be
-# done by hand, because the update decision is made by the installed (old)
-# updater: install 2026.12.19 as claw, restart the gateway, then converge —
-# docs/openclaw.md §4.4.
+# service definitions unchanged"). Take a backup before the first converge. If it
+# still fails with SERVICE_DEFINITION_SEALED, do the manual first hop (install as
+# claw, then Doctor) described in docs/openclaw.md §4.4.
 openclaw_setup_version: "2026.12.19"
 
 # Browser Relay Authentication: OpenClaw 2026.11 still accepts the legacy
