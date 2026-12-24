@@ -75,11 +75,20 @@ openclaw_setup_gog_credentials_path: "{{ openclaw_setup_home }}/.local/share/gog
 openclaw_setup_email: farzy@farzy.org
 openclaw_setup_model: "anthropic/claude-sonnet-5-5"
 openclaw_setup_claude_cli_enabled: true
-# Newest Gemini Pro-class model the account can use (checked against the
-# Gemini models API). When openclaw_setup_scaleway_enabled is true, Scaleway
-# models stay registered and selectable on demand but are no longer automatic
-# fallbacks, so a Google failure leaves no automatic fallback.
+# Gemini Pro-class model the account can use (checked against the Gemini
+# models API). gemini-4-argon is retired for new projects: Google serves it as
+# gemini-4-carbon at Carbon rates since 2026-12-15 (flagged by `openclaw doctor`),
+# so the fallback names carbon directly. When openclaw_setup_scaleway_enabled
+# is true, Scaleway models stay registered and selectable on demand but are no
+# longer automatic fallbacks, so a Google failure leaves no automatic fallback.
 openclaw_setup_model_fallbacks:
+  - "google/gemini-4-carbon"
+# Models kept in agents.defaults.modelPolicy.allow without being a fallback.
+# gemini-4-argon stays because the plugin-declared "Memory Dreaming Promotion"
+# automation (03:00, id fade4e49-...) still names it as its model; dropping it
+# from the allow-list could make that run fail the policy check. Remove the
+# entry once that automation uses gemini-4-carbon (see docs/openclaw.md §6.5).
+openclaw_setup_extra_allowed_models:
   - "google/gemini-4-argon"
 # Allow-listed and claude-cli-routed like the primary model, but not selected
 # by default: lets a session be switched to Opus 5.5 on demand (heavier,
@@ -178,11 +187,14 @@ openclaw_setup_config_readonly: false
 # state, an older package cannot be restored safely. A host that self-updated
 # past this value fails the play until it is bumped — see docs/openclaw.md §4.4.
 # 2026.12.4-2026.12.16 refuse to update while the unit and its drop-in are
-# root-owned (SERVICE_DEFINITION_SEALED [foreign-owner]); 2026.12.17 includes the
-# upstream fix, also in the pinned 2026.12.19 (openclaw/openclaw#227674, "Updates
-# leave sealed systemd user service definitions unchanged"). Take a backup before the first converge. If it
-# still fails with SERVICE_DEFINITION_SEALED, do the manual first hop (stop the
-# gateway, install as claw, Doctor, start) described in docs/openclaw.md §4.4.
+# root-owned (SERVICE_DEFINITION_SEALED [foreign-owner]); 2026.12.17 and the
+# pinned 2026.12.19 include the upstream fix (openclaw/openclaw#227674, "Updates
+# leave sealed systemd user service definitions unchanged"). The *installed*
+# updater makes the decision, so a host still on 2026.12.3 cannot reach 2026.12.19
+# through the converge (it failed on 2026-12-24, run 51577577336, nothing changed):
+# take a backup, then do the manual first hop (stop the gateway, install as claw,
+# Doctor, start) described in docs/openclaw.md §4.4. Later bumps go through the
+# converge as usual.
 openclaw_setup_version: "2026.12.19"
 
 # Browser Relay Authentication: OpenClaw 2026.11 still accepts the legacy
