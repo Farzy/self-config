@@ -177,10 +177,13 @@ openclaw_setup_config_readonly: false
 # older, but never downgrades: once a newer release has migrated the SQLite
 # state, an older package cannot be restored safely. A host that self-updated
 # past this value fails the play until it is bumped — see docs/openclaw.md §4.4.
-# Held at 2026.12.3: 2026.12.4+ refuses to update while the unit and its drop-in
-# are root-owned (SERVICE_DEFINITION_SEALED [foreign-owner], 2026.12.15 deploy on
-# 2026-12-18). Raise it only once that is resolved — docs/openclaw.md §4.4.
-openclaw_setup_version: "2026.12.3"
+# 2026.12.4-2026.12.16 refuse to update while the unit and its drop-in are
+# root-owned (SERVICE_DEFINITION_SEALED [foreign-owner]); 2026.12.17 includes the
+# upstream fix, also in the pinned 2026.12.19 (openclaw/openclaw#227674, "Updates
+# leave sealed systemd user service definitions unchanged"). Take a backup before the first converge. If it
+# still fails with SERVICE_DEFINITION_SEALED, do the manual first hop (stop the
+# gateway, install as claw, Doctor, start) described in docs/openclaw.md §4.4.
+openclaw_setup_version: "2026.12.19"
 
 # Browser Relay Authentication: OpenClaw 2026.11 still accepts the legacy
 # Bearer/Basic/token-subprotocol relay auth for one migration window. No Chrome
