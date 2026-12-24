@@ -179,7 +179,7 @@ openclaw_setup_config_readonly: false
 # past this value fails the play until it is bumped — see docs/openclaw.md §4.4.
 # 2026.12.4-2026.12.16 refuse to update while the unit and its drop-in are
 # root-owned (SERVICE_DEFINITION_SEALED [foreign-owner]); 2026.12.17 includes the
-# upstream fix (openclaw/openclaw#227674, "Updates leave sealed systemd user
+# upstream fix (also in the pinned 2026.12.19) (openclaw/openclaw#227674, "Updates leave sealed systemd user
 # service definitions unchanged"). Take a backup before the first converge. If it
 # still fails with SERVICE_DEFINITION_SEALED, do the manual first hop (install as
 # claw, then Doctor) described in docs/openclaw.md §4.4.
