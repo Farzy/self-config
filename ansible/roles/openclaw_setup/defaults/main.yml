@@ -182,9 +182,9 @@ openclaw_setup_config_readonly: false
 # upstream fix (openclaw/openclaw#227674, "Updates leave sealed systemd user
 # service definitions unchanged"). The first hop onto a fixed release must be
 # done by hand, because the update decision is made by the installed (old)
-# updater: install 2026.12.17 as claw, restart the gateway, then converge —
+# updater: install 2026.12.19 as claw, restart the gateway, then converge —
 # docs/openclaw.md §4.4.
-openclaw_setup_version: "2026.12.17"
+openclaw_setup_version: "2026.12.19"
 
 # Browser Relay Authentication: OpenClaw 2026.11 still accepts the legacy
 # Bearer/Basic/token-subprotocol relay auth for one migration window. No Chrome
