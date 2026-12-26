@@ -246,6 +246,30 @@
     - not ansible_check_mode
   tags: configuration
 
+- name: Create the journald drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  when: master_setup_journald_max_use is not none
+  tags: configuration
+
+- name: Limit the size of the systemd journal
+  ansible.builtin.copy:
+    dest: /etc/systemd/journald.conf.d/10-size-limit.conf
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      # Managed by Ansible (roles/master_setup/tasks/debian.yml).
+      [Journal]
+      SystemMaxUse={{ master_setup_journald_max_use }}
+  when: master_setup_journald_max_use is not none
+  notify: Restart systemd-journald
+  tags: configuration
+
 - name: Install global gitconfig for all users
   ansible.builtin.template:
     src: "{{ role_path }}/templates/dotfiles/.gitconfig"

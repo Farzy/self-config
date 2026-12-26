@@ -159,6 +159,16 @@ master_setup_fail2ban_bantime_max: 1w
 # operator's own connections dropped by a saturated sshd produce the same lines.
 master_setup_fail2ban_ddos_maxretry: 20
 
+# --- systemd journal ---
+
+# Cap on the disk space used by the persistent journal (/var/log/journal), as a
+# journald size ("200M", "1G"). Written as `SystemMaxUse` in the drop-in
+# /etc/systemd/journald.conf.d/10-size-limit.conf. `null` (default) leaves
+# journald alone: it then uses up to 10 % of the filesystem (at most 4G), which
+# is a lot on a small root disk. The oldest archived entries are deleted when
+# the cap is applied. Going back to `null` does not remove an existing drop-in.
+master_setup_journald_max_use: null
+
 # --- sshd ---
 
 # Manage sshd's PasswordAuthentication through a drop-in

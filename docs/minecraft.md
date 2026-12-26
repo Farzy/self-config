@@ -296,5 +296,9 @@ role rather than from `server.properties`.
   mounts it. Left in place deliberately — deleting a former world is not a call
   to make from a config-management change — but it can go once you are sure.
 * **Ports and DNS can drift apart.** See §2.
+* **Disk headroom is thin.** The root disk is 9 GB, worlds included. The systemd
+  journal is capped at 200 MB (`master_setup_journald_max_use` in
+  `playbooks/minecraft.yml`); the APT cache is not, and `sudo apt-get clean`
+  frees it.
 * **Memory headroom is thin.** 2.7 GB of 3.8 GB is in use with both servers
   idle and no players connected.
