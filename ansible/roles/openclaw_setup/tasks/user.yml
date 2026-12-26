@@ -181,12 +181,17 @@
       - /etc/tmpfiles.d/openclaw.conf
   changed_when: false
 
-# Superseded by the cache under $HOME above; the old path sat behind the unit's
-# private /var/tmp and never reached the service anyway.
-- name: Remove the legacy /var/tmp compile cache
+# Both left over from when secrets.env set NODE_COMPILE_CACHE, which must stay out
+# of the gateway's environment (docs/openclaw.md §4.4). They only hold files Node
+# regenerates. diff: false, or --diff would list all of them (about 24,500).
+- name: Remove the obsolete Node compile caches
   ansible.builtin.file:
-    path: /var/tmp/openclaw-compile-cache
+    path: "{{ item }}"
     state: absent
+  loop:
+    - /var/tmp/openclaw-compile-cache
+    - "{{ openclaw_setup_home }}/.cache/openclaw/compile-cache"
+  diff: false
 
 - name: Enable lingering for openclaw user
   ansible.builtin.command:
