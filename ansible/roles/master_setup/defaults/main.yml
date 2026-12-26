@@ -16,9 +16,10 @@ master_setup_global_apt_keys:
   - keyserver: "hkp://keyserver.ubuntu.com:80"
     id: "0xcbcb082a1bb943db"
 # Locales recorded in debconf for the `locales` package, one "<locale> <charset>"
-# entry each. Keep the order of the host's /etc/locale.gen: the package copies
-# that file back into debconf when it is configured, so any difference comes back
-# as drift. This does not generate locales or edit /etc/locale.gen.
+# entry each, in any order. List every locale enabled in the host's
+# /etc/locale.gen: the package copies that file back into debconf when it is
+# configured, so a missing entry comes back as drift. This does not generate
+# locales or edit /etc/locale.gen.
 master_setup_locales:
   - "en_US.UTF-8 UTF-8"
 master_setup_global_debconf_defaults:
@@ -40,7 +41,7 @@ master_setup_global_debconf_defaults:
     vtype: select
   - name: locales
     question: locales/locales_to_be_generated
-    value: "{{ master_setup_locales | join(', ') }}"
+    value: "{{ master_setup_locales }}"
     vtype: multiselect
 master_setup_global_packages_apt:
   - bash-completion
