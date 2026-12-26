@@ -246,6 +246,16 @@
     - not ansible_check_mode
   tags: configuration
 
+# journald reads a number without a unit as bytes: `200` instead of `200M` would
+# delete nearly the whole journal at the next restart.
+- name: Check the systemd journal size limit
+  ansible.builtin.assert:
+    that: master_setup_journald_max_use | string is match('^[0-9]+([.][0-9]+)?[KMGTPE]$')
+    fail_msg: "master_setup_journald_max_use needs a unit, e.g. '200M' or '1G'"
+    quiet: true
+  when: master_setup_journald_max_use is not none
+  tags: configuration
+
 - name: Create the journald drop-in directory
   ansible.builtin.file:
     path: /etc/systemd/journald.conf.d
