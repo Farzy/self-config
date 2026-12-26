@@ -133,21 +133,10 @@
     - .zshrc
     - .gitconfig
 
-# Created as the openclaw user so any missing parents (~/.cache/openclaw) are
-# owned by it too.
-- name: Create compilation cache directory
-  ansible.builtin.file:
-    path: "{{ openclaw_setup_compile_cache }}"
-    state: directory
-    owner: "{{ openclaw_setup_user }}"
-    group: "{{ openclaw_setup_group }}"
-    mode: '0755'
-  become: true
-  become_user: "{{ openclaw_setup_user }}"
-
 # The gateway's TMPDIR (see openclaw_setup_tmp_dir): private to the user, and it
 # survives the service stop in the middle of an update, which the unit's private
-# /tmp would not.
+# /tmp would not. Created as the openclaw user so any missing parents
+# (~/.cache/openclaw) are owned by it too.
 - name: Create the OpenClaw gateway temporary directory
   ansible.builtin.file:
     path: "{{ openclaw_setup_tmp_dir }}"
@@ -192,12 +181,17 @@
       - /etc/tmpfiles.d/openclaw.conf
   changed_when: false
 
-# Superseded by the cache under $HOME above; the old path sat behind the unit's
-# private /var/tmp and never reached the service anyway.
-- name: Remove the legacy /var/tmp compile cache
+# Both left over from when secrets.env set NODE_COMPILE_CACHE, which must stay out
+# of the gateway's environment (docs/openclaw.md §4.4). They only hold files Node
+# regenerates. diff: false, or --diff would list all of them (about 24,500).
+- name: Remove the obsolete Node compile caches
   ansible.builtin.file:
-    path: /var/tmp/openclaw-compile-cache
+    path: "{{ item }}"
     state: absent
+  loop:
+    - /var/tmp/openclaw-compile-cache
+    - "{{ openclaw_setup_home }}/.cache/openclaw/compile-cache"
+  diff: false
 
 - name: Enable lingering for openclaw user
   ansible.builtin.command:

@@ -21,6 +21,10 @@
 # The [Unit] and restart settings mirror what `openclaw gateway install`
 # generates (buildSystemdUnit), so update verification sees a familiar unit.
 #
+# ExecStart names the npm package even though updates install releases elsewhere
+# (~/.openclaw/git-install/, since 2026.12.19): that package forwards to the active
+# release, so it must stay installed. See docs/openclaw.md §4.4.
+#
 # No custom [Service] directives live in this file on purpose (only Environment=):
 # the secrets EnvironmentFile and
 # all sandboxing are in the drop-in openclaw-gateway.service.d/10-hardening.conf
