@@ -99,6 +99,10 @@ exhausting sshd's unauthenticated-connection slots.
 `minecraft.yml`) caps the persistent systemd journal through
 `/etc/systemd/journald.conf.d/10-size-limit.conf`.
 
+`master_setup_locales` (default `en_US.UTF-8` only; `quassel.yml` adds
+`fr_FR.UTF-8`) is the locale list recorded in debconf. It must list every locale
+enabled in the host's `/etc/locale.gen`, which the role does not manage.
+
 `master_setup` also installs fail2ban and manages `/etc/fail2ban/jail.local` from
 `templates/fail2ban/jail.local.j2` (systemd backend, incremental bans) plus
 `fail2ban.local` (`dbpurgeage`, so the ban history lasts as long as the longest
