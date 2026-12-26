@@ -39,17 +39,28 @@
     path: "{{ openclaw_setup_npm_prefix }}/lib/node_modules/openclaw/package.json"
   register: openclaw_setup_package_stat
 
-- name: Read the installed OpenClaw package manifest
-  ansible.builtin.slurp:
-    src: "{{ openclaw_setup_npm_prefix }}/lib/node_modules/openclaw/package.json"
-  register: openclaw_setup_package_manifest
+# Asks the CLI rather than reading that package.json: since 2026.12.19 the
+# updater installs releases under ~/.openclaw/git-install/releases/ and leaves the
+# npm package in place as the entry point that forwards to the active one, so its
+# manifest keeps naming the release it was bootstrapped with. `--version` follows
+# the forwarding and is right in both layouts. Read-only, so it also runs in
+# --check mode, where the drift check needs the answer.
+- name: Ask the installed OpenClaw for its active version
+  ansible.builtin.command:
+    argv: "{{ openclaw_setup_cli_argv + ['--version'] }}"
+  register: openclaw_setup_version_output
   when: openclaw_setup_package_stat.stat.exists
+  changed_when: false
+  check_mode: false
+  failed_when: >-
+    openclaw_setup_version_output.rc != 0 or
+    openclaw_setup_version_output.stdout is not match('OpenClaw [0-9]')
 
 # Empty string when absent, which is what every guard below keys off.
 - name: Record the installed OpenClaw version
   ansible.builtin.set_fact:
     openclaw_setup_installed_version: >-
-      {{ (openclaw_setup_package_manifest.content | b64decode | from_json).version
+      {{ (openclaw_setup_version_output.stdout | trim).split()[1]
          if openclaw_setup_package_stat.stat.exists else '' }}
 
 # The one case Ansible must not "fix": OpenClaw upgraded itself on request, and
@@ -164,10 +175,12 @@
       register: openclaw_setup_update_status_before
       changed_when: false
 
-    # Returns as soon as the update is handed off: with a managed gateway
-    # service, `openclaw update` delegates to a detached helper even when started
-    # from a terminal (verified on claw), so the command's own exit says nothing
-    # about the outcome.
+    # Up to 2026.12.3 this returned as soon as the update was handed off to a
+    # detached helper. From 2026.12.19 it stays attached until the new release is
+    # serving or the updater's own deadline (over 30 minutes) passes, so a long
+    # silence here means a stalled activation, not a slow download: check
+    # `openclaw-admin update status`. Either way the ledger read below decides the
+    # outcome, not this command's exit.
     - name: Start the OpenClaw update
       ansible.builtin.command:
         argv: "{{ openclaw_setup_cli_argv + ['update', '--tag', openclaw_setup_version, '--yes', '--json'] }}"
