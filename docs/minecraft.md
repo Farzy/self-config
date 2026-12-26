@@ -23,7 +23,8 @@ than defining it from scratch, and it deliberately leaves the game worlds alone.
 
 Both use the [`itzg/minecraft-server`](https://github.com/itzg/docker-minecraft-server)
 image, tag `java25` — that pins the *Java runtime*, not the game. The game
-version comes from `VERSION`, currently `LATEST`.
+version comes from `VERSION`, pinned by `minecraft_server_version` in the role's
+defaults.
 
 Host resources are the real constraint: **3 vCPU and 3.8 GB RAM** for two JVMs
 plus the OS. Each server gets `MEMORY: 1G`. Adding a third instance means
@@ -249,9 +250,20 @@ machine is touched.
 
 ## 6. Version upgrades and config migration
 
-`VERSION: LATEST` means the game updates whenever the container is recreated
-with a newer image. The container was last upgraded by hand on 2026-08-15 after
-sitting on a year-old version.
+The game version is pinned by `minecraft_server_version`
+(`ansible/roles/minecraft_server/defaults/main.yml`) and only moves when that
+value does. The pin is deliberate: a world opened by a newer version cannot go
+back to an older one. To upgrade:
+
+1. Check that the image's Java runtime satisfies the new version, and that
+   players can update: a client must run a version compatible with the server.
+2. Change `minecraft_server_version` and dry-run `--tags minecraft`.
+3. With nobody online, stop both servers and copy `mc01/` and `mc02/` off the
+   host. This copy is the only way back.
+4. Apply `--tags minecraft`, then check both servers as in section 5.
+
+History: upgraded by hand to 26.2 on 2026-08-15 after sitting on a year-old
+version, then to 26.4.1 on 2026-12-26 through Ansible.
 
 Minecraft migrates `server.properties` itself on first start of a new version:
 it adds keys it has gained and drops ones it has retired, rewriting the file.
