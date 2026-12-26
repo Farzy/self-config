@@ -95,6 +95,10 @@ and reloads sshd; never set it to `false` on a host without a working key.
 `quassel.yml`) write `20-connection-limits.conf` to keep scanners from
 exhausting sshd's unauthenticated-connection slots.
 
+`master_setup_journald_max_use` (default `null` = unmanaged; `200M` in
+`minecraft.yml`) caps the persistent systemd journal through
+`/etc/systemd/journald.conf.d/10-size-limit.conf`.
+
 `master_setup` also installs fail2ban and manages `/etc/fail2ban/jail.local` from
 `templates/fail2ban/jail.local.j2` (systemd backend, incremental bans) plus
 `fail2ban.local` (`dbpurgeage`, so the ban history lasts as long as the longest

@@ -22,6 +22,9 @@
     # master_setup/defaults/main.yml).
     master_setup_sshd_login_grace_time: 20
     master_setup_sshd_max_startups: "30:30:200"
+    # Small (9 GB) root disk shared with the game worlds: without a cap the
+    # journal grows to about 900 MB.
+    master_setup_journald_max_use: "200M"
     iterm2_integration_users:
       - { name: "root", home_path: "/root", owner: "root", group: "root" }
       - { name: "debian", home_path: "/home/debian", owner: "debian", group: "debian" }

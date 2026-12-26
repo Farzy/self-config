@@ -22,3 +22,10 @@
   ansible.builtin.systemd:
     name: ssh
     state: reloaded
+
+# journald only reads its configuration at startup. Restarting it is safe: systemd
+# keeps the logging sockets open, so running services do not lose their streams.
+- name: Restart systemd-journald
+  ansible.builtin.systemd:
+    name: systemd-journald
+    state: restarted
