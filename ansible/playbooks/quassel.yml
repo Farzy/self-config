@@ -28,6 +28,10 @@
     # new connection, the operator's and CI's included.
     master_setup_sshd_login_grace_time: 20
     master_setup_sshd_max_startups: "30:30:200"
+    # French is also enabled in this host's /etc/locale.gen.
+    master_setup_locales:
+      - "en_US.UTF-8 UTF-8"
+      - "fr_FR.UTF-8 UTF-8"
     iterm2_integration_users:
       - { name: "root", home_path: "/root", owner: "root", group: "root" }
       - { name: "debian", home_path: "/home/debian", owner: "debian", group: "debian" }
