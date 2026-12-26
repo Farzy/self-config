@@ -62,7 +62,7 @@ run.
   - `templates/fastmail-mcp.service.j2`, `templates/secrets.env.j2`.
 - `ansible/vars/openclaw.yml` — host-specific values and **ansible-vault encrypted** secrets (`openclaw_gateway_token`, `openclaw_telegram_bot_token`, `openclaw_github_pat`, `openclaw_fastmail_token`, `openclaw_claude_code_oauth_token`, etc). Vault identity/password are configured in `ansible/ansible.cfg` (`vault_identity_list`, `vault_password_file`) — `ansible-vault edit vars/openclaw.yml` / `ansible-vault view vars/openclaw.yml` work without extra flags from inside `ansible/`.
 - `ansible/hosts` — `[openclaw]` group, currently just `claw.farzad.tech`.
-- `docs/openclaw.md` — human-facing docs for the deployed config (memory search, dreaming, plugins, security hardening rationale). Update this alongside any non-trivial `defaults/main.yml` or `openclaw.json.j2` change.
+- `docs/openclaw.md` — human-facing docs for the deployed config (memory search, Knowledge, plugins, security hardening rationale). Update this alongside any non-trivial `defaults/main.yml` or `openclaw.json.j2` change.
 
 ## Editing
 
