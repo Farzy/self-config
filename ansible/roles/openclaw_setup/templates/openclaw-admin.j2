@@ -4,8 +4,7 @@
 # Runs an `openclaw` CLI subcommand as the `{{ openclaw_setup_user }}` service
 # user with the same environment the gateway gets from /etc/openclaw/secrets.env
 # (OPENCLAW_GATEWAY_TOKEN, TELEGRAM_BOT_TOKEN, GEMINI_API_KEY,
-# CLAUDE_CODE_OAUTH_TOKEN, SCALEWAY_API_KEY, NODE_COMPILE_CACHE,
-# OPENCLAW_NO_RESPAWN, ...).
+# CLAUDE_CODE_OAUTH_TOKEN, SCALEWAY_API_KEY, ...).
 #
 # This is the supported way to run admin commands from the `debian` account.
 # A plain `sudo -u {{ openclaw_setup_user }} openclaw ...` fails twice over:

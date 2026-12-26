@@ -11,12 +11,19 @@
     The markers are gated on the release whose Doctor wrote them (2026.9.5): the
     rest of this template is already in their post-migration shape — the rendered
     file equals the live one after both ran — so declaring them done is accurate
-    for that release and later, but would be meaningless for an older pin. #}
+    for that release and later, but would be meaningless for an older pin.
+    skillWorkshopPlugin and skillLibraryToolSplit were written by the 2026.12.21
+    update; this template has no skill-workshop plugin entry and no tool policy
+    naming skill_workshop, so both migrations have nothing left to change. #}
   "meta": {
     "lastTouchedVersion": "{{ openclaw_setup_version }}"{% if openclaw_setup_version is version('2026.9.5', '>=') %},
     "migrations": {
       "modelPolicyAllowlist": true,
-      "utilityModelSeparation": true
+      "utilityModelSeparation": true{% if openclaw_setup_version is version('2026.12.21', '>=') %},
+      "skillWorkshopPlugin": true,
+      "skillLibraryToolSplit": true
+{% endif %}
+
     }
 {% endif %}
   },
