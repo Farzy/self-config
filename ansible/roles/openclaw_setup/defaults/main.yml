@@ -73,7 +73,7 @@ openclaw_setup_ssh_key: ""
 openclaw_setup_gog_credentials_path: "{{ openclaw_setup_home }}/.local/share/gogcli/credentials.json"
 
 openclaw_setup_email: farzy@farzy.org
-openclaw_setup_model: "anthropic/claude-sonnet-5-5"
+openclaw_setup_model: "anthropic/claude-sonnet-5-6"
 openclaw_setup_claude_cli_enabled: true
 # Gemini Pro-class model the account can use (checked against the Gemini
 # models API). gemini-4-argon is retired for new projects: Google serves it as
@@ -90,12 +90,13 @@ openclaw_setup_model_fallbacks:
 openclaw_setup_extra_allowed_models: []
 # Allow-listed and claude-cli-routed like the primary model, but not selected
 # by default: lets a session be switched on demand to Opus (heavier, costlier
-# reasoning) or to the 5.6 models (supported since OpenClaw 2026.12.18) without
-# making them the standing primary or fallback.
+# reasoning) without making it the standing primary or fallback. Sonnet 5.5 must
+# stay while automations on the host still pin it as their own model (runtime
+# state, not managed here): without it their runs could fail the policy check.
 openclaw_setup_extra_claude_cli_models:
   - "anthropic/claude-opus-5-5"
   - "anthropic/claude-opus-5-6"
-  - "anthropic/claude-sonnet-5-6"
+  - "anthropic/claude-sonnet-5-5"
 openclaw_setup_reasoning_default: "stream"
 
 openclaw_setup_scaleway_enabled: false
