@@ -126,12 +126,10 @@
       "memory-wiki": {
         "enabled": {{ openclaw_setup_memory_wiki_enabled | to_json }}
       },
+{# No `config.dreaming` here: 2026.12.21 retired Dreaming and its Doctor deletes
+    the key, so templating it would bring back a legacy-config warning on every
+    converge. The entry stays for switching back from Knowledge (below). #}
       "memory-core": {
-        "config": {
-          "dreaming": {
-            "enabled": {{ openclaw_setup_dreaming_enabled | to_json }}
-          }
-        },
         "enabled": true
       }{% if openclaw_setup_telegram_enabled and openclaw_telegram_bot_token is defined %},
       "telegram": {
@@ -143,7 +141,7 @@
 {% endif %}
     }{% if openclaw_setup_knowledge_enabled | bool and openclaw_setup_version is version('2026.11.10', '>=') %},
 {#- Knowledge (evidence-backed Markdown vault) as the memory provider. Selecting it
-    replaces memory-core: no dreaming, no memory_search/memory_get, no embeddings
+    replaces memory-core: no memory_search/memory_get, no embeddings
     (see docs/openclaw.md §4.2). memory-core data is left intact, and switching
     back is `openclaw_setup_knowledge_enabled: false`. #}
     "slots": {
