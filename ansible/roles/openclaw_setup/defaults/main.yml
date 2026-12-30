@@ -191,7 +191,7 @@ openclaw_setup_config_readonly: false
 # take a backup, then do the manual first hop (stop the gateway, install as claw,
 # Doctor, start) described in docs/openclaw.md §4.4. Later bumps go through the
 # converge as usual.
-openclaw_setup_version: "2026.12.23"
+openclaw_setup_version: "2026.12.24"
 
 # Browser Relay Authentication: OpenClaw 2026.11 still accepts the legacy
 # Bearer/Basic/token-subprotocol relay auth for one migration window. No Chrome
